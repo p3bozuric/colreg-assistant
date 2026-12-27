@@ -63,9 +63,26 @@ def test_annex_i_shape_sizes():
 
 def test_rule_18_does_not_rank_constrained_by_draught():
     """A vessel constrained by her draught is owed 'avoid impeding', not 'keep out of the way'."""
-    content = COLREG_RULES["rule_18"]["content"]
-    assert "avoid impeding the safe passage of a vessel constrained by her draught" in content
-    assert "not a rank" in GENERAL_INFO["hierarchy"]
+    rule = COLREG_RULES["rule_18"]
+    assert "avoid impeding the safe passage of a vessel constrained by her draught" in rule["content"]
+    # The summary is embedded in the search index and shown to the user.
+    assert "avoid impeding" in rule["summary"]
+    assert "not ranked against each other" in rule["summary"]
+    assert ">" not in rule["summary"]
+    assert "hierarchy" not in GENERAL_INFO
+
+
+def test_summaries_are_not_copied_from_another_rule():
+    summaries = [rule["summary"] for rule in COLREG_RULES.values()]
+    assert len(summaries) == len(set(summaries))
+    assert "one prolonged and two short" in COLREG_RULES["rule_35"]["summary"]
+    assert "distress" not in COLREG_RULES["rule_35"]["summary"].lower()
+
+
+def test_prompt_example_matches_rule_35c():
+    from src.graph.nodes import VISUAL_INSTRUCTIONS
+    assert "A vessel not under command sounds one prolonged blast followed by two short blasts" in VISUAL_INSTRUCTIONS
+    assert "two prolonged blasts" not in VISUAL_INSTRUCTIONS
 
 
 def test_rule_cross_references_resolve():

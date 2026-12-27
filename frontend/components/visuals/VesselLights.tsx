@@ -246,6 +246,13 @@ export const VESSEL_LIGHT_CONFIGS: Record<VesselType, Record<string, { lights: L
     },
   },
   "sailing": {
+    "Over 20m": {
+      lights: [
+        { id: "side", x: 28, y: 68, color: "red", label: "Port Sidelight", range: "not-specified" },
+        { id: "stern", x: 68, y: 68, color: "white", label: "Sternlight", range: "not-specified" },
+      ],
+      arcs: [...ARCS.sidelights, ARCS.stern],
+    },
     "Under 7m": {
       lights: [{ id: "ar-white", x: 65, y: 75, color: "white", label: "Handheld lantern", isAllRound: true }],
       arcs: [{ type: "ar-white", color: "white", arc: 360, startAngle: 0, range: "not-specified", position: "center", label: "Handheld lantern" }],
@@ -260,13 +267,6 @@ export const VESSEL_LIGHT_CONFIGS: Record<VesselType, Record<string, { lights: L
           { type: "tricolor-side2", color: "green", arc: 112.5, startAngle: 0, range: "not-specified", position: "center", label: "Tricolor (Starboard)" },
           { type: "tricolor-stern", color: "white", arc: 135, startAngle: 112.5, range: "not-specified", position: "center", label: "Tricolor (Stern)" },
       ],
-    },
-    "Over 20m": {
-      lights: [
-        { id: "side", x: 28, y: 68, color: "red", label: "Port Sidelight", range: "not-specified" },
-        { id: "stern", x: 68, y: 68, color: "white", label: "Sternlight", range: "not-specified" },
-      ],
-      arcs: [...ARCS.sidelights, ARCS.stern],
     },
     "Over 20m - Additional": {
       lights: [
@@ -555,6 +555,8 @@ export const VESSEL_LIGHT_CONFIGS: Record<VesselType, Record<string, { lights: L
         { id: "ar-red2", x: 20, y: 55, color: "red", label: "All-round Red (Lower)", isAllRound: true },
         { id: "obstruction", x: 55, y: 64, color: "red", label: "All-round red (in direction of obstruction)", isAllRound: true },
         { id: "obstruction", x: 55, y: 74, color: "red", label: "All-round red (in direction of obstruction)", isAllRound: true },
+        { id: "free-way", x: 63, y: 64, color: "green", label: "All-round green (side on which another vessel may pass)", isAllRound: true },
+        { id: "free-way", x: 63, y: 74, color: "green", label: "All-round green (side on which another vessel may pass)", isAllRound: true },
         { id: "side", x: 8, y: 64, color: "red", label: "Port Sidelight" },
         { id: "stern", x: 94, y: 64, color: "white", label: "Sternlight" },
         { id: "mh-fore", x: 20, y: 25, color: "white", label: "Masthead (fore)" },
@@ -579,6 +581,8 @@ export const VESSEL_LIGHT_CONFIGS: Record<VesselType, Record<string, { lights: L
         { id: "ar-red2", x: 20, y: 55, color: "red", label: "All-round Red (Lower)", isAllRound: true },
         { id: "obstruction", x: 55, y: 64, color: "red", label: "All-round red (in direction of obstruction)", isAllRound: true },
         { id: "obstruction", x: 55, y: 74, color: "red", label: "All-round red (in direction of obstruction)", isAllRound: true },
+        { id: "free-way", x: 63, y: 64, color: "green", label: "All-round green (side on which another vessel may pass)", isAllRound: true },
+        { id: "free-way", x: 63, y: 74, color: "green", label: "All-round green (side on which another vessel may pass)", isAllRound: true },
       ],
       arcs: [
         { type: "ar-red1", color: "red", arc: 360, startAngle: 0, range: "not-specified", position: "center", label: "All-round Red (Upper)" },
@@ -597,6 +601,8 @@ export const VESSEL_LIGHT_CONFIGS: Record<VesselType, Record<string, { lights: L
         { id: "ar-red2", x: 20, y: 55, color: "red", label: "All-round Red (Lower)", isAllRound: true },
         { id: "obstruction", x: 55, y: 64, color: "red", label: "All-round red (in direction of obstruction)", isAllRound: true },
         { id: "obstruction", x: 55, y: 74, color: "red", label: "All-round red (in direction of obstruction)", isAllRound: true },
+        { id: "free-way", x: 63, y: 64, color: "green", label: "All-round green (side on which another vessel may pass)", isAllRound: true },
+        { id: "free-way", x: 63, y: 74, color: "green", label: "All-round green (side on which another vessel may pass)", isAllRound: true },
       ],
       arcs: [
         { type: "ar-red1", color: "red", arc: 360, startAngle: 0, range: "not-specified", position: "center", label: "All-round Red (Upper)" },
@@ -615,6 +621,8 @@ export const VESSEL_LIGHT_CONFIGS: Record<VesselType, Record<string, { lights: L
         { id: "ar-red2", x: 20, y: 55, color: "red", label: "All-round Red (Lower)", isAllRound: true },
         { id: "obstruction", x: 55, y: 64, color: "red", label: "All-round red (in direction of obstruction)", isAllRound: true },
         { id: "obstruction", x: 55, y: 74, color: "red", label: "All-round red (in direction of obstruction)", isAllRound: true },
+        { id: "free-way", x: 63, y: 64, color: "green", label: "All-round green (side on which another vessel may pass)", isAllRound: true },
+        { id: "free-way", x: 63, y: 74, color: "green", label: "All-round green (side on which another vessel may pass)", isAllRound: true },
         { id: "side", x: 8, y: 64, color: "red", label: "Port Sidelight" },
         { id: "stern", x: 94, y: 64, color: "white", label: "Sternlight" },
         { id: "mh-fore", x: 20, y: 25, color: "white", label: "Masthead (fore)" },
@@ -808,14 +816,12 @@ export const VESSEL_LIGHT_CONFIGS: Record<VesselType, Record<string, { lights: L
         { id: "ar-red2", x: 20, y: 36, color: "red", label: "All-round Red (Lower)", isAllRound: true, range: 3 },
         { id: "anchor-fore", x: 20, y: 26, color: "white", label: "Anchor (fore)", isAllRound: true, range: 3 },
         { id: "anchor-aft", x: 94, y: 64, color: "white", label: "Anchor (aft)", isAllRound: true, range: 3 },
-        { id: "anchor-deck", x: 48, y: 60, color: "white", label: "Anchor (deck lights)", isAllRound: true },
       ],
       arcs: [
         { type: "ar-red1", color: "red", arc: 360, startAngle: 0, range: 3, position: "center", label: "Aground Red 1"},
         { type: "ar-red2", color: "red", arc: 360, startAngle: 0, range: 3, position: "center", label: "Aground Red 2"},
         { type: "anchor-fore", color: "white", arc: 360, startAngle: 0, range: 3, position: "fore-mast", label: "Anchor (Fore)" },
         { type: "anchor-aft", color: "white", arc: 360, startAngle: 0, range: 3, position: "stern", label: "Anchor (Aft)" },
-        { type: "anchor-deck", color: "white", arc: 360, startAngle: 0, range: "not-specified", position: "center", label: "Anchor (Deck lights, ≈ range)" },
       ],
     },
     default: {

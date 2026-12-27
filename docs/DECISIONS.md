@@ -35,7 +35,7 @@ The project had not changed since January 2026. This review asked six questions:
    They are separate instruments with their own status. Mixing them into the rule text would blur what the Convention itself says. The README says so.
 
 4. **Replace the "hierarchy" ranking with a summary that keeps the Rule's own words.**
-   The ranking is a popular memory aid, but it teaches two things Rule 18 does not say. A study tool should not trade accuracy for a neat list.
+   The ranking is a popular memory aid, but it teaches two things Rule 18 does not say. A study tool should not trade accuracy for a neat list. The corrected wording lives in the Rule 18 summary, which is what the search index and the browser receive. (The first version of this change put it in an overview entry that no code read, and left the ranking in the summary; independent review caught that.)
 
 5. **Tell the model to answer from the supplied text, to keep "shall" and "may" apart, and to say when the text does not cover the question. Lower the answer temperature from 0.6 to 0.2.**
    The model's own recollection of the Rules is the main source of plausible wrong answers. Less randomness suits a reference subject.
@@ -69,17 +69,26 @@ The project had not changed since January 2026. This review asked six questions:
     - `data/eCOLREGs.pdf` is a third-party compilation of the Convention and is not read by any code. Whether it may be redistributed is a question for the repository owner.
     - Existing lint errors and unused helper functions. They do not affect behaviour and would bury the changes that do.
 
+### Changes after independent review
+
+- The prompt's worked example gave a vessel not under command "two prolonged blasts". It now matches Rule 35(c), and a test pins it.
+- The Rule 35 summary was a copy of Rule 37's, which indexed every fog-signal chunk as a distress rule. Rewritten, with a test that no two rules share a summary.
+- "Vessel aground" no longer has a play button: three bell strokes played on the whistle tone sound exactly like "operating astern propulsion".
+- Aground over 100 m no longer shows deck lights (Rule 30(d) refers to paragraphs (a) and (b) only). The dredger side view shows the green passing-side lights. The default sailing preset is sidelights and sternlight.
+- Forwarding headers are believed only on a platform that sets them itself; elsewhere a caller could forge them to pass the same-origin check and dodge the rate limit.
+- A warning is logged when the old public variable names are still in use.
+
 ### How this was checked
 
 - Rule text: every Rule and Annex was compared word by word, by script, with the text of the consolidated edition kept in `data/`. Differences were read one by one.
 - Diagrams, shapes, sound signals and single-letter signals: read against Rules 20 to 37 and the Annexes.
-- Backend: 33 tests pass. The upgraded model and embedding libraries were exercised against a local stand-in for the provider API, covering plain, structured, streaming and embedding calls.
+- Backend: 35 tests pass. The upgraded model and embedding libraries were exercised against a local stand-in for the provider API, covering plain, structured, streaming and embedding calls.
 - Frontend: type check and production build pass. The chat, the lights page and the sounds page were driven in a real browser against the real backend code with a canned model reply; no console errors and no failed requests. The built JavaScript was searched and does not contain the key.
 - The guard on `/api/chat` was probed: no origin 403, foreign origin 403, oversized message 400, twenty-first request in a minute 429.
 
 ### Not checked, or uncertain
 
-- **No call was made to a real LLM provider or a real database.** Answer quality with the new prompt has not been measured. A small set of questions with expected rule citations would be the next useful step.
+- **No call was made to a real LLM provider or a real database.** Answer quality with the new prompt has not been measured. A small set of questions with expected rule citations would be the next useful step. Before production, ask one question of each kind (text, lights, sound) on a preview deployment and check the rule extraction and the search in the backend log.
 - Two items in the Annex I text were not in the source PDF and were written from the amending resolution as remembered: the cross-reference in section 2(d) (given as Rule 23(d)(i), because the PDF's "23(c)(i)" points at the WIG craft paragraph), and the formula in section 13(b), which the PDF holds as an image. Both should be confirmed against an official copy.
 - The default model name (`gpt-4o-mini`) is old. Whether the provider still serves it was not checked.
 - The follow-up suggestions use a strict output schema with a maximum list length. If the provider rejects that keyword the suggestions fail silently and nothing else breaks. This was already the case.
@@ -87,7 +96,7 @@ The project had not changed since January 2026. This review asked six questions:
 
 ### For whoever deploys this
 
-1. Replace the backend `API_KEY` with a new random value, and set it as `BACKEND_API_KEY` on the frontend. The old value was public.
+1. Replace the backend `API_KEY` with a new random value, and set it as `BACKEND_API_KEY` on the frontend. The old value was public, and until it is replaced the backend can still be called directly, past the new guard. Do this with the first deploy. Order that degrades least: frontend variables, then both deployments, then migration `002` once the backend holds the service role key, then the ingestion.
 2. On the frontend, set `BACKEND_URL` and `BACKEND_API_KEY`, then delete `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_API_KEY`.
 3. Check that the backend uses the Supabase service role key, then run migration `002`.
 4. Run `uv run python -m scripts.ingest_rules` once, so the search index includes Part F and the full annex text.

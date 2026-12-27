@@ -31,7 +31,11 @@ export default function Chat() {
   const [isStreaming, setIsStreaming] = useState(false);
   const [isAtBottom, setIsAtBottom] = useState(true);
   // Random, so one visitor cannot guess another's conversation id.
-  const [sessionId] = useState(() => `session_${crypto.randomUUID()}`);
+  // (randomUUID exists only on HTTPS and localhost; getRandomValues works everywhere.)
+  const [sessionId] = useState(() => {
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    return `session_${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
+  });
   const isMobile = useIsMobile();
 
   const handleSend = useCallback(

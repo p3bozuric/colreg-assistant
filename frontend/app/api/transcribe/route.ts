@@ -24,7 +24,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (audioFile.size > MAX_AUDIO_BYTES || !audioFile.type.startsWith("audio/")) {
+    if (!audioFile.type.startsWith("audio/")) {
+      return NextResponse.json({ error: "Not an audio recording" }, { status: 415 });
+    }
+
+    if (audioFile.size > MAX_AUDIO_BYTES) {
       return NextResponse.json({ error: "Recording is too long" }, { status: 413 });
     }
 

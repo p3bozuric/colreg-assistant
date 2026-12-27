@@ -10,6 +10,7 @@ interface SoundCardProps {
     description: string;
     interval?: string;
     rule?: string;
+    playable?: boolean;
   };
 }
 
@@ -57,7 +58,7 @@ export function SoundCard({ config }: SoundCardProps) {
 
       {/* --- Footer: The Player --- */}
       <div className="mt-auto rounded-lg bg-background/50 border border-border/50 p-3 flex justify-center transition-colors group-hover:border-border">
-        <SoundSignal pattern={config.pattern} size="md" />
+        <SoundSignal pattern={config.pattern} size="md" playable={config.playable ?? true} />
       </div>
       
     </div>
@@ -253,7 +254,7 @@ export default function SoundSignal({
 }
 
 // Common fog signals from COLREGs Rule 35 and maneuvering signals from Rule 34
-export const FOG_SIGNALS: Record<string, { pattern: string; title: string; description: string; interval?: string; rule?: string }> = {
+export const FOG_SIGNALS: Record<string, { pattern: string; title: string; description: string; interval?: string; rule?: string; playable?: boolean }> = {
   "power-driven-making-way": {
     pattern: "prolonged",
     title: "Power-driven vessel making way",
@@ -304,6 +305,9 @@ export const FOG_SIGNALS: Record<string, { pattern: string; title: string; descr
   "aground": {
     pattern: "short-short-short",
     title: "Vessel aground (bell strokes)",
+    // Bell strokes, not whistle blasts: played on the whistle tone this would
+    // sound exactly like "operating astern propulsion" (Rule 34(a)).
+    playable: false,
     description: "Bell signal, not whistle blasts: three separate and distinct strokes on the bell immediately before and after the rapid ringing of the bell (and the gong if required). The three marks are the three bell strokes.",
     interval: "1 minute",
     rule: "Rule 35(h)",

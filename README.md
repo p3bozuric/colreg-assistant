@@ -42,6 +42,8 @@ A study assistant for the COLREGs (International Regulations for Preventing Coll
 
 The browser never calls the backend directly. It calls the frontend's own `/api/chat` route, which adds the bearer key on the server, accepts same-origin requests only and applies a per-address rate limit.
 
+The guard reads the caller's address and the public host name from forwarding headers, and believes them only on Vercel, which sets them itself. Behind your own reverse proxy, make the proxy overwrite `X-Forwarded-For` and `X-Forwarded-Host` and set `TRUST_PROXY_HEADERS=true`; without it, all callers share one rate limit.
+
 ## Setup
 
 ### Prerequisites

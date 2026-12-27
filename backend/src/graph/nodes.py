@@ -134,7 +134,7 @@ Example - When asked "What lights does a sailing vessel display?":
 The red port light is visible from..."
 
 Example - When asked "What is the fog signal for a vessel not under command?":
-"A vessel not under command sounds two prolonged blasts:
+"A vessel not under command sounds one prolonged blast followed by two short blasts:
 [[VISUAL:sound-signal:nuc-ram-cbd-sailing-fishing]]
 This signal is made at intervals...\"
 

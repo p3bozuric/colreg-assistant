@@ -13,6 +13,13 @@ const SESSION_ID = /^[A-Za-z0-9_-]{8,64}$/;
 
 export const maxDuration = 60;
 
+if (!process.env.BACKEND_API_KEY && process.env.NEXT_PUBLIC_API_KEY) {
+  console.warn(
+    "BACKEND_API_KEY is not set; falling back to NEXT_PUBLIC_API_KEY, which was public in earlier builds. " +
+      "Set BACKEND_URL and BACKEND_API_KEY with a new key. The fallback will be removed in the next release."
+  );
+}
+
 export async function POST(request: NextRequest) {
   const refused = refuse(request, "chat", 20);
   if (refused) return refused;

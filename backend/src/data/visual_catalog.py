@@ -87,7 +87,7 @@ VISUAL_CATALOG: dict[str, dict] = {
     "vessel-lights:restricted-ability-to-maneuver-underwater-operations": {
         "type": "vessel-lights",
         "data": {"config": "restricted-ability-to-maneuver-underwater-operations"},
-        "caption": "Vessel restricted in ability to maneuver - underwater operations",
+        "caption": "Vessel engaged in dredging or underwater operations",
         "use-when": "When user wants to see lights for a vessel restricted in ability to maneuver because of underwater operations. (not for diving operations)",
         "rule": "Rule 27",
         "ignore_in_prompt": False
@@ -171,7 +171,7 @@ VISUAL_CATALOG: dict[str, dict] = {
     "day-shapes:underwater-operations": {
         "type": "day-shapes",
         "data": {"config": "ram-underwater-ops"},
-        "caption": "Vessel restricted in ability to maneuver because of underwater operations - placed in a vertical line where they can best be seen. Supplementary shapes required for indication of obstructions and free passage.",
+        "caption": "Vessel engaged in dredging or underwater operations, restricted in her ability to manoeuvre - placed in a vertical line where they can best be seen. When an obstruction exists, further shapes mark the obstructed side and the side on which another vessel may pass.",
         "use-when": "When user wants to see day shapes for a vessel restricted in ability to maneuver because of underwater operations.",
         "rule": "Rule 27",
         "ignore_in_prompt": False
@@ -179,7 +179,7 @@ VISUAL_CATALOG: dict[str, dict] = {
     "day-shapes:underwater-operations-may-pass": {
         "type": "day-shapes",
         "data": {"config": "ram-underwater-ops-vessel-may-pass"},
-        "caption": "Shapes that indicate the side on which another vessel may pass in case of underwater operations.",
+        "caption": "Two diamonds in a vertical line indicate the side on which another vessel may pass a vessel engaged in dredging or underwater operations.",
         "use-when": "When user wants to see day shapes that vessel restricted in ability to maneuver because of underwater operations uses to mark side of the ship on which other vessels may pass her.",
         "rule": "Rule 27",
         "ignore_in_prompt": False
@@ -187,7 +187,7 @@ VISUAL_CATALOG: dict[str, dict] = {
     "day-shapes:underwater-operations-obstruction": {
         "type": "day-shapes",
         "data": {"config": "ram-underwater-ops-obstruction"},
-        "caption": "Shapes that indicate the side on which obstructions exist in case of underwater operations.",
+        "caption": "Two balls in a vertical line indicate the side on which the obstruction exists for a vessel engaged in dredging or underwater operations.",
         "use-when": "When user wants to see day shapes that vessel restricted in ability to maneuver because of underwater operations uses to mark side of the ship on which there is some kind of obstruction.",
         "rule": "Rule 27",
         "ignore_in_prompt": False
@@ -268,7 +268,7 @@ VISUAL_CATALOG: dict[str, dict] = {
     "day-shapes:diving-operations": {
         "type": "day-shapes",
         "data": {"config": "diving-operations"},
-        "caption": "Vessel engaged in diving operations (too small for standard shapes). Rigid replica of International Code flag 'A' (at least 1m height).",
+        "caption": "Vessel engaged in diving operations whose size makes the full set of shapes impracticable: a rigid replica of the International Code flag 'A' not less than 1 metre in height, visible all round.",
         "use-when": "User wants to see 'shape' or 'flag' for diving operations",
         "rule": "Rule 27",
         "ignore_in_prompt": False

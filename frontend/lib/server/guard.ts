@@ -8,12 +8,21 @@ import { NextRequest, NextResponse } from "next/server";
  * - rate limit per client address, kept in memory. On serverless hosting each
  *   instance has its own counters, so this slows abuse but does not cap it.
  *   The hard cap is the spending limit set at the LLM provider.
+ *
+ * Forwarding headers (X-Forwarded-Host, X-Forwarded-For) are believed only on
+ * a platform that sets them itself. Anywhere else a caller could write them,
+ * so the Host header is used and all callers share one rate limit bucket
+ * unless TRUST_PROXY_HEADERS=true says a trusted reverse proxy is in front.
  */
+
+const TRUST_FORWARDED =
+  process.env.VERCEL === "1" || process.env.TRUST_PROXY_HEADERS === "true";
 
 const WINDOW_MS = 60_000;
 const hits = new Map<string, number[]>();
 
 function clientAddress(request: NextRequest): string {
+  if (!TRUST_FORWARDED) return "shared";
   const forwarded = request.headers.get("x-forwarded-for");
   return forwarded?.split(",")[0]?.trim() || "unknown";
 }
@@ -22,7 +31,9 @@ function isSameOrigin(request: NextRequest): boolean {
   const origin = request.headers.get("origin");
   // Browsers always send Origin on POST. Server-side callers have none.
   if (!origin) return false;
-  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  const host =
+    (TRUST_FORWARDED ? request.headers.get("x-forwarded-host") : null) ??
+    request.headers.get("host");
   try {
     return new URL(origin).host === host;
   } catch {
