@@ -1,9 +1,9 @@
-"""Graph nodes for the COLREG assistant workflow."""
+"""Pipeline steps for the COLREG assistant."""
 
 from loguru import logger
 from src.graph.state import GraphState
-from src.services.chat_history import load_session_history, save_message, format_history_for_llm
-from src.services.llm import generate_streaming_response, generate_sync_response, generate_structured_response
+from src.services.chat_history import load_session_history, format_history_for_llm
+from src.services.llm import generate_sync_response, generate_structured_response
 from src.services.rule_matcher import keyword_fallback_extraction
 from src.services.rag_retrieval import retrieve_relevant_rules
 from src.models.extraction import RuleExtraction, RuleMetadata, SuggestedQuestions
@@ -84,6 +84,14 @@ Analyze the user's maritime navigation query and identify which specific rules a
 - rule_33: When user asks about sound signal equipment requirements, bell, gong, or what equipment vessels need
 - rule_34: When user asks about maneuvering signals, one/two/three short blasts, overtaking signals in channels, doubt/danger signal (5+ blasts), or bend signals
 - rule_35: When user asks about fog signals, sound signals in restricted visibility, power vessel fog signal, sailing vessel fog signal, anchored vessel signals, or aground signals
+- rule_36: When user asks about signals to attract attention, searchlights, or why strobe lights are to be avoided
+- rule_37: When user asks about a vessel in distress and needing assistance (use together with annex_iv)
+
+### Part E - Exemptions
+- rule_38: When user asks about exemptions for vessels built before the Rules entered into force
+
+### Part F - Verification of Compliance
+- rule_39, rule_40, rule_41: When user asks about IMO audits of States, the IMO Member State Audit Scheme, the III Code, or verification of compliance with the Convention
 
 ### Annexes
 - annex_i: When user asks about technical light specifications, positioning of lights, light angles, or light intensity calculations
@@ -126,7 +134,7 @@ Example - When asked "What lights does a sailing vessel display?":
 The red port light is visible from..."
 
 Example - When asked "What is the fog signal for a vessel not under command?":
-"A vessel not under command sounds two prolonged blasts:
+"A vessel not under command sounds one prolonged blast followed by two short blasts:
 [[VISUAL:sound-signal:nuc-ram-cbd-sailing-fishing]]
 This signal is made at intervals...\"
 
@@ -139,6 +147,12 @@ Example - When asked "I want to hear sound for overtaking on the starboard side"
 SYSTEM_PROMPT = """You are an expert maritime navigation instructor specializing in COLREGs.
 
 Answer the user's question using the rules provided below. Be direct and focused.
+
+Accuracy:
+- Base every statement about what the Rules require on the rule text provided below. Do not rely on memory for rule content, numbers, ranges, lights, shapes or signals.
+- If the provided rules do not cover the question, say so plainly instead of guessing.
+- Keep the Rules' own distinctions: "shall" is an obligation and "may" is an option; "keep out of the way" and "not impede" are different duties; Rules 12-18 apply only between vessels in sight of one another, and Rule 19 applies in restricted visibility.
+- You are a study aid. You do not tell a watchkeeper what to do in a real situation; for a real situation, point to the Rules themselves and the judgement of the officer in charge.
 
 Guidelines:
 - Keep responses short (2-4 paragraphs max unless the question requires more detail)
@@ -162,6 +176,11 @@ Requirements:
 - Questions should be practical and related to COLREGs
 - Don't repeat what was already asked
 - Focus on related rules, scenarios, or clarifications"""
+
+
+# Upper bound on rules sent to the answering model, so one question cannot
+# pull the whole convention into the prompt.
+MAX_CONTEXT_RULES = 12
 
 
 def preprocess_node(state: GraphState) -> dict:
@@ -302,12 +321,7 @@ def compile_context_node(state: GraphState) -> dict:
 
     # Merge and deduplicate: union of LLM + RAG rules, preserving order
     # LLM rules come first (higher confidence), then RAG-only rules
-    seen = set(llm_rules)
-    merged_rules = list(llm_rules)
-    for rule_id in rag_rules:
-        if rule_id not in seen:
-            seen.add(rule_id)
-            merged_rules.append(rule_id)
+    merged_rules = list(dict.fromkeys([*llm_rules, *rag_rules]))[:MAX_CONTEXT_RULES]
 
     logger.info(f"Compiling context - LLM: {len(llm_rules)}, RAG: {len(rag_rules)}, Merged: {len(merged_rules)}")
     logger.debug(f"LLM rules: {llm_rules}")
@@ -348,31 +362,6 @@ def compile_context_node(state: GraphState) -> dict:
     return {"rule_context": rule_context, "matched_rules": matched_rules}
 
 
-async def generate_node(state: GraphState) -> dict:
-    """Generate response using rule-based context."""
-    logger.info("Generating response...")
-
-    # Build system prompt with rule context
-    system_content = SYSTEM_PROMPT.format(rule_context=state.get("rule_context", ""))
-
-    # Build messages for LLM
-    messages = [{"role": "system", "content": system_content}]
-
-    # Add chat history
-    messages.extend(state.get("chat_history", []))
-
-    # Add current query
-    messages.append({"role": "user", "content": state["query"]})
-
-    # Generate response (collect full response for saving)
-    full_response = ""
-    async for chunk in generate_streaming_response(messages):
-        full_response += chunk
-
-    logger.info(f"Response generated ({len(full_response)} chars)")
-    return {"response": full_response}
-
-
 def generate_suggestions_node(state: GraphState) -> dict:
     """Generate follow-up question suggestions."""
     logger.info("Generating follow-up suggestions...")
@@ -404,14 +393,3 @@ def generate_suggestions_node(state: GraphState) -> dict:
         logger.warning(f"Failed to generate suggestions: {e}")
 
     return {"suggested_questions": []}
-
-
-def save_history_node(state: GraphState) -> dict:
-    """Save conversation to Supabase."""
-    logger.info("Saving conversation...")
-
-    save_message(state["session_id"], "user", state["query"])
-    save_message(state["session_id"], "assistant", state["response"])
-
-    logger.info("Conversation saved")
-    return {}

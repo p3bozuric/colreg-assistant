@@ -288,20 +288,20 @@ export const DAY_SHAPE_CONFIGS: Record<string, { shapes: ShapeType[]; title: str
   "ram-underwater-ops": {
     shapes: ["ball", "diamond", "ball"],
     title: "Underwater operations",
-    description: "Vessel restricted in ability to maneuver because of underwater operations - placed in a vertical line where they can best be seen. Supplementary shapes required for indication of obstructions and free passage.",
-    rule: "Rule 27(b)(ii)",
+    description: "Vessel engaged in dredging or underwater operations, restricted in her ability to manoeuvre - placed in a vertical line where they can best be seen. When an obstruction exists, further shapes mark the obstructed side and the side on which another vessel may pass.",
+    rule: "Rule 27(d)",
   },
   "ram-underwater-ops-vessel-may-pass": {
     shapes: ["diamond", "diamond"],
     title: "Underwater operations - Vessel May Pass",
-    description: "Shapes that indicate the side on which another vessel may pass in case of underwater operations.",
-    rule: "Rule 27(b)(ii)",
+    description: "Two diamonds in a vertical line indicate the side on which another vessel may pass a vessel engaged in dredging or underwater operations.",
+    rule: "Rule 27(d)(ii)",
   },
   "ram-underwater-ops-obstruction": {
     shapes: ["ball", "ball"],
     title: "Underwater operations - Obstruction",
-    description: "Shapes that indicate the side on which obstructions exist in case of underwater operations.",
-    rule: "Rule 27(b)(ii)",
+    description: "Two balls in a vertical line indicate the side on which the obstruction exists for a vessel engaged in dredging or underwater operations.",
+    rule: "Rule 27(d)(i)",
   },
   "cbd": {
     shapes: ["cylinder"],
@@ -324,8 +324,8 @@ export const DAY_SHAPE_CONFIGS: Record<string, { shapes: ShapeType[]; title: str
   "towing-over-200m": {
     shapes: ["diamond"],
     title: "Towing over 200m",
-    description: "Vessel towing & vessel being towed both exhibit the shape (tow length over 200m)",
-    rule: "Rule 24",
+    description: "Vessel towing & vessel being towed both exhibit the shape where it can best be seen (tow length over 200m)",
+    rule: "Rule 24(a)(v), 24(e)(iii)",
   },
   "towing-submerged-under-200m": {
     shapes: ["diamond"],
@@ -362,7 +362,7 @@ export const DAY_SHAPE_CONFIGS: Record<string, { shapes: ShapeType[]; title: str
   "diving-operations": {
     shapes: ["flag-alpha"],
     title: "Diving Operations",
-    description: "Vessel engaged in diving operations (too small for standard shapes). Rigid replica of International Code flag 'A' (at least 1m height).",
-    rule: "Rule 27(d)",
+    description: "Vessel engaged in diving operations whose size makes the full set of shapes impracticable: a rigid replica of the International Code flag 'A' not less than 1 metre in height, visible all round.",
+    rule: "Rule 27(e)",
   },
 };

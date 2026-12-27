@@ -1,19 +1,6 @@
-from datetime import datetime
-from supabase import create_client, Client
+from datetime import datetime, timezone
 from loguru import logger
-from src.config import get_settings
-
-
-_supabase_client: Client | None = None
-
-
-def get_supabase() -> Client:
-    """Get or create the Supabase client (lazy initialization for serverless)."""
-    global _supabase_client
-    if _supabase_client is None:
-        settings = get_settings()
-        _supabase_client = create_client(settings.supabase_url, settings.supabase_key)
-    return _supabase_client
+from src.services.supabase_client import get_supabase
 
 
 def save_message(session_id: str, role: str, content: str):
@@ -30,7 +17,7 @@ def save_message(session_id: str, role: str, content: str):
             "session_id": session_id,
             "role": role,
             "content": content,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         get_supabase().table("chat_history").insert(data).execute()
@@ -47,22 +34,23 @@ def load_session_history(session_id: str, limit: int = 10) -> list[dict]:
 
     Args:
         session_id: Unique session identifier
-        limit: Maximum number of messages to load
+        limit: Maximum number of messages to load (the most recent ones)
 
     Returns:
-        List of messages ordered by timestamp
+        The most recent messages, oldest first
     """
     try:
         response = (
             get_supabase().table("chat_history")
             .select("role, content, timestamp")
             .eq("session_id", session_id)
-            .order("timestamp", desc=False)
+            .order("timestamp", desc=True)
             .limit(limit)
             .execute()
         )
 
-        messages = response.data
+        # Newest N were fetched; hand them back in conversation order.
+        messages = list(reversed(response.data))
         logger.info(f"Loaded {len(messages)} messages for session {session_id}")
         return messages
 

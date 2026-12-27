@@ -74,7 +74,7 @@ export default function VisualRenderer({ visual }: VisualRendererProps) {
         const size = data.size as "sm" | "md" | "lg" | undefined;
 
         return pattern ? (
-          <SoundSignal pattern={pattern} size={size || "md"} />
+          <SoundSignal pattern={pattern} size={size || "md"} playable={config?.playable ?? true} />
         ) : null;
       }
 

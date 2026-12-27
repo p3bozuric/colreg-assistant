@@ -1,22 +1,9 @@
 """RAG retrieval service for semantic rule search."""
 
 from loguru import logger
-from supabase import create_client, Client
 
-from src.config import get_settings
 from src.services.embeddings import embed_text
-
-
-_supabase_client: Client | None = None
-
-
-def get_supabase() -> Client:
-    """Get or create Supabase client."""
-    global _supabase_client
-    if _supabase_client is None:
-        settings = get_settings()
-        _supabase_client = create_client(settings.supabase_url, settings.supabase_key)
-    return _supabase_client
+from src.services.supabase_client import get_supabase
 
 
 def retrieve_relevant_rules(

@@ -30,11 +30,12 @@ export default function Chat() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [isAtBottom, setIsAtBottom] = useState(true);
-  const [sessionId] = useState(() =>
-    typeof window !== "undefined"
-      ? `session_${Date.now()}`
-      : "session_default"
-  );
+  // Random, so one visitor cannot guess another's conversation id.
+  // (randomUUID exists only on HTTPS and localhost; getRandomValues works everywhere.)
+  const [sessionId] = useState(() => {
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    return `session_${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
+  });
   const isMobile = useIsMobile();
 
   const handleSend = useCallback(
@@ -231,6 +232,9 @@ export default function Chat() {
           <SuggestedQuestions questions={suggestedQuestions} onSelect={handleSend} />
         )}
         <ChatInput onSend={handleSend} disabled={isStreaming} />
+        <p className="mt-2 text-center text-[11px] leading-snug text-muted">
+          Study aid, not for navigation. Answers are generated and can be wrong; check them against the official COLREGs text.
+        </p>
       </div>
     </div>
   );

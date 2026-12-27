@@ -10,6 +10,7 @@ interface SoundCardProps {
     description: string;
     interval?: string;
     rule?: string;
+    playable?: boolean;
   };
 }
 
@@ -57,7 +58,7 @@ export function SoundCard({ config }: SoundCardProps) {
 
       {/* --- Footer: The Player --- */}
       <div className="mt-auto rounded-lg bg-background/50 border border-border/50 p-3 flex justify-center transition-colors group-hover:border-border">
-        <SoundSignal pattern={config.pattern} size="md" />
+        <SoundSignal pattern={config.pattern} size="md" playable={config.playable ?? true} />
       </div>
       
     </div>
@@ -253,7 +254,7 @@ export default function SoundSignal({
 }
 
 // Common fog signals from COLREGs Rule 35 and maneuvering signals from Rule 34
-export const FOG_SIGNALS: Record<string, { pattern: string; title: string; description: string; interval?: string; rule?: string }> = {
+export const FOG_SIGNALS: Record<string, { pattern: string; title: string; description: string; interval?: string; rule?: string; playable?: boolean }> = {
   "power-driven-making-way": {
     pattern: "prolonged",
     title: "Power-driven vessel making way",
@@ -292,21 +293,22 @@ export const FOG_SIGNALS: Record<string, { pattern: string; title: string; descr
   "pilot-vessel": {
     pattern: "short-short-short-short",
     title: "Pilot vessel on duty",
-    description: "Besides usual signals for making way, not making way and anchor, pilot vessel on duty (identity signal)",
-    interval: "2 minutes",
+    description: "Identity signal a pilot vessel on pilotage duty may sound in addition to her signals for making way, stopped or at anchor: four short blasts.",
     rule: "Rule 35(k)",
   },
   "anchored": {
     pattern: "short-prolonged-short",
     title: "Vessel at anchor",
-    description: "Vessel at anchor in intervals of not more then 1 minute do rapid ringing of bell for 5 seconds (if longer then 100m this will be followed by 5 seconds of gong), followed by one short blast, prolonged blast, and one short blast.",
-    interval: "1 minute",
+    description: "Optional whistle signal of a vessel at anchor: one short, one prolonged and one short blast, to warn an approaching vessel. The required signal is the bell rung rapidly for about 5 seconds at intervals of not more than 1 minute (in a vessel of 100 m or more, followed by the gong aft).",
     rule: "Rule 35(g)",
   },
   "aground": {
     pattern: "short-short-short",
-    title: "Vessel aground",
-    description: "Vessel aground must give bell signal, if required - gong as well. In addition - give 3 separate and distinct strokes on the bell before and after the rapid ringing of the bell.",
+    title: "Vessel aground (bell strokes)",
+    // Bell strokes, not whistle blasts: played on the whistle tone this would
+    // sound exactly like "operating astern propulsion" (Rule 34(a)).
+    playable: false,
+    description: "Bell signal, not whistle blasts: three separate and distinct strokes on the bell immediately before and after the rapid ringing of the bell (and the gong if required). The three marks are the three bell strokes.",
     interval: "1 minute",
     rule: "Rule 35(h)",
   },
@@ -332,7 +334,7 @@ export const FOG_SIGNALS: Record<string, { pattern: string; title: string; descr
   "danger-doubt": {
     pattern: "short-short-short-short-short",
     title: "Danger signal / doubt intentions",
-    description: "Danger signal - I do not understand your intentions / doubt you are taking sufficient action to avoid collision",
+    description: "At least five short and rapid blasts - I fail to understand your intentions or actions, or doubt whether you are taking sufficient action to avoid collision",
     rule: "Rule 34(d)",
   },
   "overtaking-starboard": {

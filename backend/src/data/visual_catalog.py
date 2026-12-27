@@ -28,14 +28,14 @@ VISUAL_CATALOG: dict[str, dict] = {
         "rule": "Rule 25",
         "ignore_in_prompt": False
     },
-        "vessel-lights:air-cushon": {
-        "type": "air-cushon",
-        "data": {"config": "air-cushon"},
-        "caption": "Air cushon vessel",
-        "use-when": "When user wants to see lights for a air cushon vessel.",
+    "vessel-lights:air-cushion": {
+        "type": "vessel-lights",
+        "data": {"config": "air-cushion"},
+        "caption": "Air-cushion vessel operating in the non-displacement mode",
+        "use-when": "When user wants to see lights for an air-cushion vessel (hovercraft) operating in the non-displacement mode.",
         "rule": "Rule 23",
         "ignore_in_prompt": False
-        },
+    },
     "vessel-lights:fishing-trawling": {
         "type": "vessel-lights",
         "data": {"config": "fishing-trawling"},
@@ -87,7 +87,7 @@ VISUAL_CATALOG: dict[str, dict] = {
     "vessel-lights:restricted-ability-to-maneuver-underwater-operations": {
         "type": "vessel-lights",
         "data": {"config": "restricted-ability-to-maneuver-underwater-operations"},
-        "caption": "Vessel restricted in ability to maneuver - underwater operations",
+        "caption": "Vessel engaged in dredging or underwater operations",
         "use-when": "When user wants to see lights for a vessel restricted in ability to maneuver because of underwater operations. (not for diving operations)",
         "rule": "Rule 27",
         "ignore_in_prompt": False
@@ -171,7 +171,7 @@ VISUAL_CATALOG: dict[str, dict] = {
     "day-shapes:underwater-operations": {
         "type": "day-shapes",
         "data": {"config": "ram-underwater-ops"},
-        "caption": "Vessel restricted in ability to maneuver because of underwater operations - placed in a vertical line where they can best be seen. Supplementary shapes required for indication of obstructions and free passage.",
+        "caption": "Vessel engaged in dredging or underwater operations, restricted in her ability to manoeuvre - placed in a vertical line where they can best be seen. When an obstruction exists, further shapes mark the obstructed side and the side on which another vessel may pass.",
         "use-when": "When user wants to see day shapes for a vessel restricted in ability to maneuver because of underwater operations.",
         "rule": "Rule 27",
         "ignore_in_prompt": False
@@ -179,7 +179,7 @@ VISUAL_CATALOG: dict[str, dict] = {
     "day-shapes:underwater-operations-may-pass": {
         "type": "day-shapes",
         "data": {"config": "ram-underwater-ops-vessel-may-pass"},
-        "caption": "Shapes that indicate the side on which another vessel may pass in case of underwater operations.",
+        "caption": "Two diamonds in a vertical line indicate the side on which another vessel may pass a vessel engaged in dredging or underwater operations.",
         "use-when": "When user wants to see day shapes that vessel restricted in ability to maneuver because of underwater operations uses to mark side of the ship on which other vessels may pass her.",
         "rule": "Rule 27",
         "ignore_in_prompt": False
@@ -187,7 +187,7 @@ VISUAL_CATALOG: dict[str, dict] = {
     "day-shapes:underwater-operations-obstruction": {
         "type": "day-shapes",
         "data": {"config": "ram-underwater-ops-obstruction"},
-        "caption": "Shapes that indicate the side on which obstructions exist in case of underwater operations.",
+        "caption": "Two balls in a vertical line indicate the side on which the obstruction exists for a vessel engaged in dredging or underwater operations.",
         "use-when": "When user wants to see day shapes that vessel restricted in ability to maneuver because of underwater operations uses to mark side of the ship on which there is some kind of obstruction.",
         "rule": "Rule 27",
         "ignore_in_prompt": False
@@ -260,7 +260,7 @@ VISUAL_CATALOG: dict[str, dict] = {
     "day-shapes:towing-submerged-over-200m": {
         "type": "day-shapes",
         "data": {"config": "towing-submerged-over-200m"},
-        "caption": "Vessel towing & vessel being towed both exhibit the shape (tow length over 200m)",
+        "caption": "Tow length over 200m: the towing vessel exhibits a diamond where it can best be seen, and the partly submerged object exhibits one at or near its aftermost extremity and one as far forward as is practicable.",
         "use-when": "When user wants to see day shape that's used in towing when partially submerged tows length is over 200m horizontally.",
         "rule": "Rule 24",
         "ignore_in_prompt": False
@@ -268,14 +268,11 @@ VISUAL_CATALOG: dict[str, dict] = {
     "day-shapes:diving-operations": {
         "type": "day-shapes",
         "data": {"config": "diving-operations"},
-        "caption": "Vessel engaged in diving operations (too small for standard shapes). Rigid replica of International Code flag 'A' (at least 1m height).",
+        "caption": "Vessel engaged in diving operations whose size makes the full set of shapes impracticable: a rigid replica of the International Code flag 'A' not less than 1 metre in height, visible all round.",
         "use-when": "User wants to see 'shape' or 'flag' for diving operations",
         "rule": "Rule 27",
         "ignore_in_prompt": False
     },
-
-
-# THIS IS WHERE YOU LEFT OFF
 
     # ===========================================
     # SOUND SIGNALS - Fog and maneuvering signals
@@ -323,7 +320,7 @@ VISUAL_CATALOG: dict[str, dict] = {
     "sound-signal:pilot-vessel": {
         "type": "sound-signal",
         "data": {"config": "pilot-vessel"},
-        "caption": "Besides usual signals for making way, not making way and anchor, pilot vessel on duty (identity signal)",
+        "caption": "Identity signal a pilot vessel on pilotage duty may sound in addition to her signals for making way, stopped or at anchor: four short blasts.",
         "use-when": "User asks to see or hear how would pilot signal sound like in low visibility conditions besides usual signals for making way, not making way and anchor.",
         "rule": "Rule 35",
         "ignore_in_prompt": False
@@ -331,16 +328,16 @@ VISUAL_CATALOG: dict[str, dict] = {
     "sound-signal:anchored": {
         "type": "sound-signal",
         "data": {"config": "anchored"},
-        "caption": "Vessel at anchor in intervals of not more then 1 minute do rapid ringing of bell for 5 seconds (if longer then 100m this will be followed by 5 seconds of gong), followed by one short blast, prolonged blast, and one short blast.",
-        "use-when": "User asks to see or hear how would vessel at anchor signal sound like in low visibility conditions besides usual signals for making way, not making way and anchor.",
+        "caption": "Optional whistle signal of a vessel at anchor: one short, one prolonged and one short blast, to warn an approaching vessel. The required signal is the bell rung rapidly for about 5 seconds at intervals of not more than 1 minute (in a vessel of 100 m or more, followed by the gong aft).",
+        "use-when": "User asks to see or hear the whistle signal a vessel at anchor may give in restricted visibility in addition to the bell (and gong).",
         "rule": "Rule 35",
         "ignore_in_prompt": False
     },
     "sound-signal:aground": {
         "type": "sound-signal",
         "data": {"config": "aground"},
-        "caption": "Vessel aground must give bell signal, if required - gong as well. In addition - give 3 separate and distinct strokes on the bell before and after the rapid ringing of the bell.",
-        "use-when": "User asks to see or hear how would aground vessel signal sound like in low visibility conditions besides usual signals for making way, not making way and anchor.",
+        "caption": "Bell signal, not whistle blasts: a vessel aground gives three separate and distinct strokes on the bell immediately before and after the rapid ringing of the bell (and the gong if required). The three marks shown are the three bell strokes.",
+        "use-when": "User asks to see the bell signal of a vessel aground in restricted visibility.",
         "rule": "Rule 35",
         "ignore_in_prompt": False
     },
@@ -577,8 +574,8 @@ VISUAL_CATALOG: dict[str, dict] = {
         "type": "morse-signal",
         "data": {"letter": "U", "showMeaning": True},
         "caption": "",
-        "use-when": "When user asks about attracting attention with light or sound signals",
-        "rule": "Rule 35",
+        "use-when": "When user asks about the single-letter signal U of the International Code of Signals (\"You are running into danger\"). It is not a COLREG signal.",
+        "rule": "International Code of Signals",
         "ignore_in_prompt": False
     },
     "morse-signal:v": {
@@ -626,7 +623,7 @@ VISUAL_CATALOG: dict[str, dict] = {
         "data": {"letter": "SOS", "showMeaning": True},
         "caption": "",
         "use-when": "When user asks about distress signals or emergency morse signals",
-        "rule": "Rule 35",
+        "rule": "Annex IV",
         "ignore_in_prompt": False
     },
 }
@@ -649,15 +646,13 @@ def get_available_visual_ids() -> list[str]:
     return list(VISUAL_CATALOG.keys())
 
 
-def generate_catalog_reference(rules: list[str]) -> str:
+def generate_catalog_reference() -> str:
     """Generate a compact catalog reference for the system prompt.
 
     Groups visuals by type with their IDs and captions for LLM context.
     """
     lines = []
     current_type = None
-
-    #TODO: potentially implement filtering using rules to avoid confusion
 
     for visual_id, config in VISUAL_CATALOG.items():
         if config["ignore_in_prompt"]:

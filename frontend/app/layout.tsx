@@ -16,8 +16,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "COLREG Assistant",
-  description: "Maritime navigation chatbot specializing in COLREGs",
-  keywords: ["COLREG", "Gemini", "GenAI", "LangGraph", "FastAPI", "Python", "Maritime AI", "Patrik Božurić"],
+  description: "Study assistant for the International Regulations for Preventing Collisions at Sea (COLREGs). Not for navigation.",
+  keywords: ["COLREG", "COLREGs", "collision regulations", "navigation lights", "day shapes", "sound signals", "maritime education", "Patrik Božurić"],
   authors: [{ name: "Patrik Božurić" }],
   creator: "Patrik Božurić",
   icons: {

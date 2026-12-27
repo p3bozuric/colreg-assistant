@@ -98,7 +98,7 @@ def generate_structured_response(
 async def generate_streaming_response(
     messages: list[dict],
     model: str | None = None,
-    temperature: float = 0.6,
+    temperature: float = 0.2,
     max_tokens: int = 800,
 ) -> AsyncGenerator[str, None]:
     """
