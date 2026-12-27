@@ -2,8 +2,8 @@ from typing import TypedDict
 from src.models.extraction import RuleMetadata
 
 
-class GraphState(TypedDict):
-    """State for the rule-based COLREG workflow."""
+class GraphState(TypedDict, total=False):
+    """State passed between the preparation steps."""
 
     # Input
     query: str

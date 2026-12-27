@@ -89,7 +89,7 @@ export type VesselType =
   | "power-driven" | "sailing" | "fishing-trawling" | "fishing-other" | "not-under-command"
   | "restricted-ability-to-maneuver" | "restricted-ability-to-maneuver-underwater-operations"
   | "restricted-ability-to-maneuver-mine-clearance" | "constrained-by-draft" | "vessel-towing"
-  | "vessel-pushing" | "anchored" | "aground" | "pilot-on-duty" | "seaplane" | "air-cushon";
+  | "vessel-pushing" | "anchored" | "aground" | "pilot-on-duty" | "seaplane" | "air-cushion";
 
 export type LengthCategory =
   | "Under 7m" | "Under 12m" | "Under 20m" | "Over 20m" | "Over 20m - Additional"
@@ -149,13 +149,13 @@ function describeArc(x: number, y: number, radius: number, startAngle: number, e
 export const VESSEL_TYPES: Record<VesselType, string> = {
   "power-driven": "Power-driven vessel",
   "sailing": "Sailing vessel underway & vessel under oars",
-  "air-cushon": "Air cushon vessel underway",
+  "air-cushion": "Air-cushion vessel (non-displacement mode)",
   "fishing-other": "Vessel engaged in fishing (other than trawling)",
   "fishing-trawling": "Vessel engaged in trawling",
   "not-under-command": "Vessel not under command",
-  "restricted-ability-to-maneuver": "Restricted manueverability",
-  "restricted-ability-to-maneuver-underwater-operations": "Restricted manueverability - underwater operations",
-  "restricted-ability-to-maneuver-mine-clearance": "Restricted manueverability - mine clearance",
+  "restricted-ability-to-maneuver": "Vessel restricted in her ability to manoeuvre",
+  "restricted-ability-to-maneuver-underwater-operations": "Vessel engaged in dredging or underwater operations",
+  "restricted-ability-to-maneuver-mine-clearance": "Vessel engaged in mine clearance operations",
   "constrained-by-draft": "Vessel constrained by her draught",
   "vessel-towing": "Power-driven vessel towing",
   "vessel-pushing": "Power-driven vessel pushing ahead",
@@ -286,7 +286,7 @@ export const VESSEL_LIGHT_CONFIGS: Record<VesselType, Record<string, { lights: L
       arcs: [{ type: "lantern", color: "white", arc: 360, startAngle: 0, range: "not-specified", position: "center", label: "Handheld lantern" }],
     },
   },
-  "air-cushon": {
+  "air-cushion": {
     "When in non-displacement mode": {
       lights: [
         { id: "mh-fore", x: 66, y: 22, color: "white", label: "Masthead", range: "not-specified" },
@@ -301,8 +301,17 @@ export const VESSEL_LIGHT_CONFIGS: Record<VesselType, Record<string, { lights: L
       ],
     },
     default: {
-      lights: [{ id: "ar-white", x: 65, y: 75, color: "white", label: "Handheld lantern", isAllRound: true }],
-      arcs: [{ type: "lantern", color: "white", arc: 360, startAngle: 0, range: "not-specified", position: "center", label: "Handheld lantern" }],
+      lights: [
+        { id: "mh-fore", x: 66, y: 22, color: "white", label: "Masthead", range: "not-specified" },
+        { id: "ar-yellow-flashing", x: 20, y: 28, color: "yellow", label: "All-round Yellow (flashing)", isAllRound: true },
+        { id: "side", x: 8, y: 64, color: "red", label: "Port Sidelight", range: "not-specified" },
+        { id: "stern", x: 94, y: 64, color: "white", label: "Sternlight", range: "not-specified" },
+      ],
+      arcs: [ARCS.masthead, ARCS.stern,   
+        { type: "ar-yellow-flashing", color: "yellow", arc: 360, startAngle: 0, range: "not-specified", position: "center", label: "All-round Yellow (flashing)" },
+        { type: "side-port", color: "red", arc: 112.5, startAngle: -112.5, range: "not-specified", position: "port", label: "Port Sidelight" },
+        { type: "side-starboard", color: "green", arc: 112.5, startAngle: 0, range: "not-specified", position: "starboard", label: "Starboard Sidelight" }
+      ],
     },
   },
   "fishing-other": {
@@ -390,12 +399,11 @@ export const VESSEL_LIGHT_CONFIGS: Record<VesselType, Record<string, { lights: L
         { id: "ar-green", x: 20, y: 28, color: "green", label: "All-round Green (Upper)", isAllRound: true },
         { id: "ar-white", x: 20, y: 42, color: "white", label: "All-round White (Lower)", isAllRound: true },
         { id: "mh-fore", x: 66, y: 22, color: "white", label: "Masthead" },
-        { id: "stern", x: 94, y: 64, color: "white", label: "Sternlight" },
       ],
       arcs: [
         { type: "ar-green", color: "green", arc: 360, startAngle: 0, range: "not-specified", position: "center", label: "All-round Green (Upper)" },
         { type: "ar-white", color: "white", arc: 360, startAngle: 0, range: "not-specified", position: "center", label: "All-round White (Lower)" },
-        ARCS.masthead, ARCS.stern
+        ARCS.masthead
       ],
     },
     default: {
@@ -571,8 +579,6 @@ export const VESSEL_LIGHT_CONFIGS: Record<VesselType, Record<string, { lights: L
         { id: "ar-red2", x: 20, y: 55, color: "red", label: "All-round Red (Lower)", isAllRound: true },
         { id: "obstruction", x: 55, y: 64, color: "red", label: "All-round red (in direction of obstruction)", isAllRound: true },
         { id: "obstruction", x: 55, y: 74, color: "red", label: "All-round red (in direction of obstruction)", isAllRound: true },
-        { id: "mh-fore", x: 20, y: 25, color: "white", label: "Masthead (fore)" },
-        { id: "mh-aft", x: 66, y: 15, color: "white", label: "Masthead (aft)" },
       ],
       arcs: [
         { type: "ar-red1", color: "red", arc: 360, startAngle: 0, range: "not-specified", position: "center", label: "All-round Red (Upper)" },
@@ -582,7 +588,6 @@ export const VESSEL_LIGHT_CONFIGS: Record<VesselType, Record<string, { lights: L
         { type: "obstruction", color: "red", arc: 360, startAngle: 0, range: "not-specified", customOrigin: { x: 45, y: 55 }, label: "All-round red (in direction of obstruction)" },
         { type: "free-way", color: "green", arc: 360, startAngle: 0, range: "not-specified", customOrigin: { x: 55, y: 55 }, label: "All-round green (in direction of free passage)" },
         { type: "free-way", color: "green", arc: 360, startAngle: 0, range: "not-specified", customOrigin: { x: 55, y: 55 }, label: "All-round green (in direction of free passage)" },
-        ARCS.masthead, ARCS.mastheadAft
       ],
     },
     "At anchor": {
@@ -592,15 +597,11 @@ export const VESSEL_LIGHT_CONFIGS: Record<VesselType, Record<string, { lights: L
         { id: "ar-red2", x: 20, y: 55, color: "red", label: "All-round Red (Lower)", isAllRound: true },
         { id: "obstruction", x: 55, y: 64, color: "red", label: "All-round red (in direction of obstruction)", isAllRound: true },
         { id: "obstruction", x: 55, y: 74, color: "red", label: "All-round red (in direction of obstruction)", isAllRound: true },
-        { id: "anchor-fore", x: 20, y: 26, color: "white", label: "Anchor (fore)", isAllRound: true },
-        { id: "anchor-aft", x: 94, y: 64, color: "white", label: "Anchor (aft)", isAllRound: true },
       ],
       arcs: [
         { type: "ar-red1", color: "red", arc: 360, startAngle: 0, range: "not-specified", position: "center", label: "All-round Red (Upper)" },
         { type: "ar-white", color: "white", arc: 360, startAngle: 0, range: "not-specified", position: "center", label: "All-round White (Middle)" },
         { type: "ar-red2", color: "red", arc: 360, startAngle: 0, range: "not-specified", position: "center", label: "All-round Red (Lower)" },
-        { type: "anchor-fore", color: "white", arc: 360, startAngle: 0, range: "not-specified", position: "fore-mast", label: "Anchor (Fore)" },
-        { type: "anchor-aft", color: "white", arc: 360, startAngle: 0, range: "not-specified", position: "stern", label: "Anchor (Aft)" },
         { type: "obstruction", color: "red", arc: 360, startAngle: 0, range: "not-specified", customOrigin: { x: 45, y: 55 }, label: "All-round red (in direction of obstruction)" },
         { type: "obstruction", color: "red", arc: 360, startAngle: 0, range: "not-specified", customOrigin: { x: 45, y: 55 }, label: "All-round red (in direction of obstruction)" },
         { type: "free-way", color: "green", arc: 360, startAngle: 0, range: "not-specified", customOrigin: { x: 55, y: 55 }, label: "All-round green (in direction of free passage)" },

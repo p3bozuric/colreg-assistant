@@ -30,19 +30,21 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="COLREG Assistant API",
-    description="Maritime navigation chatbot with RAG",
-    version="0.1.0",
+    description="Study assistant for the International Regulations for Preventing Collisions at Sea",
+    version="0.3.0",
     lifespan=lifespan,
 )
 
-# CORS
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # Configure properly for production
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# CORS: only the origins listed in CORS_ORIGINS may call the API from a browser.
+# No credentials are allowed cross-origin; access is by bearer key only.
+cors_origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
+if cors_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_origins,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
 
 # Include router
 app.include_router(router)

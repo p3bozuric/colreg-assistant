@@ -1,8 +1,5 @@
 import { MatchedRule, Visual } from "@/types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-const API_KEY = process.env.NEXT_PUBLIC_API_KEY || "";
-
 export type StreamChunk =
   | { type: "text"; data: string }
   | { type: "visual"; visual: Visual }
@@ -14,11 +11,11 @@ export async function* streamChat(
   sessionId?: string,
   isMobile?: boolean
 ): AsyncGenerator<StreamChunk, void, unknown> {
-  const response = await fetch(`${API_URL}/chat`, {
+  // Same-origin route; it adds the backend key on the server.
+  const response = await fetch("/api/chat", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${API_KEY}`,
     },
     body: JSON.stringify({
       message,
@@ -28,6 +25,9 @@ export async function* streamChat(
   });
 
   if (!response.ok) {
+    if (response.status === 429) {
+      throw new Error("Too many requests. Please wait a minute and try again.");
+    }
     throw new Error(`HTTP error! status: ${response.status}`);
   }
 

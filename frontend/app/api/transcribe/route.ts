@@ -1,15 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
+import { refuse } from "@/lib/server/guard";
+
+// About two minutes of compressed speech; a question is far shorter.
+const MAX_AUDIO_BYTES = 2 * 1024 * 1024;
 
 export async function POST(request: NextRequest) {
-  try {
-    const formData = await request.formData();
-    const audioFile = formData.get("audio") as File;
+  const refused = refuse(request, "transcribe", 6);
+  if (refused) return refused;
 
-    if (!audioFile) {
+  try {
+    const declaredLength = Number(request.headers.get("content-length") ?? 0);
+    if (declaredLength > MAX_AUDIO_BYTES + 4096) {
+      return NextResponse.json({ error: "Recording is too long" }, { status: 413 });
+    }
+
+    const formData = await request.formData();
+    const audioFile = formData.get("audio");
+
+    if (!(audioFile instanceof File) || audioFile.size === 0) {
       return NextResponse.json(
         { error: "No audio file provided" },
         { status: 400 }
       );
+    }
+
+    if (audioFile.size > MAX_AUDIO_BYTES || !audioFile.type.startsWith("audio/")) {
+      return NextResponse.json({ error: "Recording is too long" }, { status: 413 });
     }
 
     const openaiApiKey = process.env.OPENAI_API_KEY;
@@ -41,7 +57,7 @@ export async function POST(request: NextRequest) {
       console.error("Whisper API error:", error);
       return NextResponse.json(
         { error: "Transcription failed" },
-        { status: response.status }
+        { status: 502 }
       );
     }
 

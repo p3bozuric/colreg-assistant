@@ -1,12 +1,14 @@
+import hmac
 import json
 import re
+import uuid
 from fastapi import APIRouter, HTTPException, Depends
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from pydantic import BaseModel
-from datetime import datetime
+from pydantic import BaseModel, Field
 from loguru import logger
-from src.graph.workflow import create_prep_graph
+from src.graph.workflow import prepare_context
 from src.graph.nodes import SYSTEM_PROMPT, VISUAL_INSTRUCTIONS, generate_suggestions_node
 from src.services.llm import generate_streaming_response
 from src.services.stream_parser import parse_streaming_response
@@ -15,6 +17,8 @@ from src.data.visual_catalog import generate_catalog_reference
 from src.data.rules import COLREG_RULES
 from src.models.extraction import RuleMetadata
 from src.config import get_settings
+
+GENERIC_ERROR = "Something went wrong while answering. Please try again."
 
 
 def extract_mentioned_rules(text: str, existing_rule_ids: set[str]) -> list[RuleMetadata]:
@@ -53,21 +57,22 @@ def extract_mentioned_rules(text: str, existing_rule_ids: set[str]) -> list[Rule
 
 
 router = APIRouter()
-prep_graph = create_prep_graph()
 security = HTTPBearer()
 
 
 async def verify_api_key(credentials: HTTPAuthorizationCredentials = Depends(security)):
     """Verify the bearer token matches the API key."""
     settings = get_settings()
-    if credentials.credentials != settings.api_key:
+    if not hmac.compare_digest(credentials.credentials.encode(), settings.api_key.encode()):
         raise HTTPException(status_code=401, detail="Invalid API key")
     return credentials
 
 
 class ChatRequest(BaseModel):
-    message: str
-    session_id: str | None = None
+    # Bounded so a single request cannot run up an arbitrary LLM bill.
+    message: str = Field(min_length=1, max_length=2000)
+    # Chosen by the client; it keys the stored conversation, so it must be unguessable.
+    session_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]{8,64}$")
     is_mobile: bool = False
 
 
@@ -77,19 +82,15 @@ async def chat(request: ChatRequest, _: HTTPAuthorizationCredentials = Depends(v
     Chat endpoint with true SSE streaming.
 
     Accepts a user message and optional session_id, returns a streaming response.
-    Uses prep graph for context, then streams LLM response directly.
+    Prepares the rule context first, then streams the LLM response directly.
     """
     try:
-        # Generate session ID if not provided
-        session_id = request.session_id or datetime.now().strftime("%Y%m%d%H%M%S")
+        session_id = request.session_id or uuid.uuid4().hex
 
-        logger.info(f"Chat request for session {session_id}: {request.message[:50]}...")
+        logger.info(f"Chat request for session {session_id} ({len(request.message)} chars)")
 
-        # Run preparation graph (preprocess, load_history, extract_rules, compile_context)
-        prep_result = await prep_graph.ainvoke({
-            "query": request.message,
-            "session_id": session_id,
-        })
+        # Validate, load history, pick the relevant rules and compile the context.
+        prep_result = await run_in_threadpool(prepare_context, request.message, session_id)
 
         matched_rules = prep_result.get("matched_rules", [])
 
@@ -104,7 +105,7 @@ async def chat(request: ChatRequest, _: HTTPAuthorizationCredentials = Depends(v
             return StreamingResponse(fallback_generator(), media_type="text/event-stream")
 
         # Build messages for LLM with visual catalog
-        visual_catalog = generate_catalog_reference(matched_rules)
+        visual_catalog = generate_catalog_reference()
         visual_instructions = VISUAL_INSTRUCTIONS.format(visual_catalog=visual_catalog)
         system_content = SYSTEM_PROMPT.format(
             rule_context=prep_result.get("rule_context", ""),
@@ -147,7 +148,7 @@ async def chat(request: ChatRequest, _: HTTPAuthorizationCredentials = Depends(v
                 # Generate suggestions (skip for mobile)
                 suggested_questions = []
                 if not request.is_mobile:
-                    suggestion_result = generate_suggestions_node({
+                    suggestion_result = await run_in_threadpool(generate_suggestions_node, {
                         **prep_result,
                         "query": request.message,
                         "response": full_response,
@@ -155,8 +156,8 @@ async def chat(request: ChatRequest, _: HTTPAuthorizationCredentials = Depends(v
                     suggested_questions = suggestion_result.get("suggested_questions", [])
 
                 # Save to history (text only, markers stripped)
-                save_message(session_id, "user", request.message)
-                save_message(session_id, "assistant", full_response)
+                await run_in_threadpool(save_message, session_id, "user", request.message)
+                await run_in_threadpool(save_message, session_id, "assistant", full_response)
 
                 # Send suggested questions
                 if suggested_questions:
@@ -164,15 +165,16 @@ async def chat(request: ChatRequest, _: HTTPAuthorizationCredentials = Depends(v
 
                 logger.info(f"Chat completed for session {session_id}")
 
-            except Exception as e:
-                logger.error(f"Error in streaming: {e}")
-                yield f"data: {json.dumps({'type': 'error', 'error': str(e)})}\n\n"
+            except Exception:
+                # Details stay in the server log; the client gets a generic message.
+                logger.exception("Error in streaming")
+                yield f"data: {json.dumps({'type': 'error', 'error': GENERIC_ERROR})}\n\n"
 
         return StreamingResponse(event_generator(), media_type="text/event-stream")
 
-    except Exception as e:
-        logger.error(f"Error in chat endpoint: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        logger.exception("Error in chat endpoint")
+        raise HTTPException(status_code=500, detail=GENERIC_ERROR)
 
 
 @router.get("/")

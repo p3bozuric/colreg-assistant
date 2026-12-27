@@ -23,6 +23,11 @@ class Settings(BaseSettings):
     # API Security
     api_key: str
 
+    # Browser origins allowed to call this API directly, comma-separated.
+    # The bundled frontend calls the API from its own server, so in production
+    # this can be set to that frontend's origin, or to an empty string for none.
+    cors_origins: str = "*"
+
     # Logging
     log_level: str = "INFO"
 
