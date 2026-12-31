@@ -204,3 +204,9 @@ Options:
 4. Deploy
 
 Set a monthly spending limit at your LLM provider. The built-in rate limit slows abuse of a public deployment but is kept in memory per server instance, so it is not a hard cap.
+
+## License
+
+The code is released under the [MIT License](LICENSE).
+
+The licence covers the code only. The text of the Rules belongs to the International Maritime Organization, and `data/eCOLREGs.pdf` is a third-party compilation; neither is licensed by this repository.

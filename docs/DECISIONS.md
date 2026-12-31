@@ -101,7 +101,7 @@ The project had not changed since January 2026. This review asked six questions:
 3. Check that the backend uses the Supabase service role key, then run migration `002`.
 4. Run `uv run python -m scripts.ingest_rules` once, so the search index includes Part F and the full annex text.
 5. Set a spending limit at the LLM provider.
-6. Choose a licence. Without one, nobody has permission to reuse the code, so the project is public but not open source.
+6. ~~Choose a licence.~~ Done: the owner chose MIT (31 December 2026). It is the simplest permissive licence and fits a small study tool; it covers the code only, not the text of the Rules or the bundled PDF.
 
 ### Looking back on these decisions
 
